@@ -25,7 +25,9 @@ def render(data):
     fragment = (ROOT / 'src/template.html').read_text(encoding='utf-8')
     fragment = fragment.split('<body>', 1)[1].rsplit('</body>', 1)[0]
     fragment = fragment.replace('@@STYLE@@', (ROOT / 'src/style.css').read_text(encoding='utf-8'))
-    fragment = fragment.replace('@@APP@@', (ROOT / 'src/app.js').read_text(encoding='utf-8'))
+    # Normalize the app's trailing newlines so Windows and Linux produce the same HTML.
+    app = (ROOT / 'src/app.js').read_text(encoding='utf-8').rstrip('\n') + '\n' * 4
+    fragment = fragment.replace('@@APP@@', app)
     fragment = fragment.replace('@@DATA@@', encoded(data)).replace('@@LEGACY@@', encoded(legacy))
     wrapper = (ROOT / 'src/wrapper.html').read_text(encoding='utf-8')
     assert wrapper.count('DASHBOARD_FRAGMENT_PLACEHOLDER') == 1
