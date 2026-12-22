@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 """Merge release additions with server observations without losing newer snapshots."""
 import copy
 import json
