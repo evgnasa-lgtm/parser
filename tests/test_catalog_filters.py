@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 """Exercise production category selection and dealer controls without a browser."""
 import pathlib
 import shutil
@@ -25,6 +26,19 @@ assert.equal(c.catalogSelection(data.selected,'filing',null,' afc-04 ').length,1
 assert.equal(c.catalogSelection(data.selected,'filing',null,'S20299050102')[0].models,'AFC-05');
 assert.equal(c.catalogSelection(data.selected,'filing',[],'').length,0);
 assert.equal(c.catalogSelection(data.selected,'filing',null,'CB-12').length,0);
+const representation=c.lockerManufacturerRepresentation(data);
+assert(representation.length>0);
+assert.equal(representation.reduce((n,row)=>n+row.count,0),representation[0].total);
+assert(representation.some(row=>row.maker==='ПРОМЕТ'));
+const metal=representation.find(row=>row.maker==='Металл-Завод');
+assert(metal&&metal.models.length===metal.count);
+assert(metal.models.some(row=>row.sites.length>1),'same model across dealer cards should be counted once and list its sites');
+c.state.catalogCategory='lockers';c.state.catalogMakerDetails='Металл-Завод';
+const lockerHtml=c.catalog();
+assert(lockerHtml.includes('Представленность производителей'));
+assert(lockerHtml.includes('data-maker-representation="Металл-Завод"'));
+assert(lockerHtml.includes('Металл-Завод · '+metal.count));
+c.state.catalogCategory='filing';
 c.state.catalogModels=[];c.state.catalogSearch='missing';c.setCatalogCategory('archive');
 assert.equal(c.state.catalogModels.length,3);assert.equal(c.state.catalogSearch,'');
 c.selectDealer('КОМУС');assert.equal(c.state.dealers.length,0);
@@ -49,3 +63,4 @@ assert.equal(c.state.page,'compare');assert.equal(c.state.model,sku);assert.equa
 category.onclick();assert.equal(c.state.catalogModels.length,10);assert.equal(c.state.dealers.join(','),'profsafe.ru');
 '''
         subprocess.run(['node','-e',script],cwd=pathlib.Path(__file__).resolve().parents[1],check=True,capture_output=True,text=True)
+
