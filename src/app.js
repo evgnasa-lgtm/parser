@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 (()=>{
 const root=document.getElementById('promet-market-real'),$=s=>root.querySelector(s),all=s=>root.querySelectorAll(s),ALL_DATA=JSON.parse($('#real-data').textContent);let D=ALL_DATA;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

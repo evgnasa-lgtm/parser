@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 """Exercise production category selection and dealer controls without a browser."""
 import pathlib
 import shutil
