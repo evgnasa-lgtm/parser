@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 """Merge release additions with server observations without losing newer snapshots."""
 import copy
 import json
@@ -66,7 +67,10 @@ def merge_release(seed, runtime):
         out['monitoringRun'] = copy.deepcopy(seed['monitoringRun'])
     # Regional observations remain independent; legacy top-level records are Moscow.
     regions = {}
-    for city in set(seed.get('cities', {})) | set(runtime.get('cities', {})):
+    # Keep region order stable so the generated standalone HTML is reproducible
+    # across Python processes with different hash randomization seeds.
+    city_names = dict.fromkeys([*seed.get('cities', {}), *runtime.get('cities', {})])
+    for city in city_names:
         a = seed.get('cities', {}).get(city)
         b = runtime.get('cities', {}).get(city)
         regions[city] = merge_release(a, b) if a is not None and b is not None else copy.deepcopy(a if a is not None else b)

@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 from datetime import datetime, timedelta
 import copy
 import json
@@ -54,6 +55,12 @@ class MergeTests(unittest.TestCase):
         runtime.pop('cities')
         merged = merge_release(self.seed, runtime)
         self.assertEqual(merged['cities']['Санкт-Петербург'], self.seed['cities']['Санкт-Петербург'])
+
+    def test_city_output_order_is_stable(self):
+        runtime = copy.deepcopy(self.seed)
+        runtime['cities'] = dict(reversed(list(runtime['cities'].items())))
+        merged = merge_release(self.seed, runtime)
+        self.assertEqual(list(merged['cities']), list(self.seed['cities']))
 
     def test_newer_city_runtime_survives_without_changing_moscow(self):
         runtime = copy.deepcopy(self.seed)
