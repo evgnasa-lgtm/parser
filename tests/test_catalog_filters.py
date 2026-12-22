@@ -11,7 +11,7 @@ class CatalogFilterTests(unittest.TestCase):
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const src=fs.readFileSync('src/app.js','utf8'),data=JSON.parse(fs.readFileSync('data/observations.json','utf8'));
 const sites=['КОМУС','ВсеИнструменты','Железная мебель','profsafe.ru','dimaxmet.ru','evrosafe.ru'];
-const c={D:data,sites,state:{city:'Санкт-Петербург',dealers:sites.slice()},defaults:{},offers:[],esc:s=>String(s??''),money:String,siteName:s=>s,manufacturerPrice:()=>'',title:()=>'',persist:()=>{},render:()=>{},bindPickers:()=>{}};
+const c={D:data,sites,state:{city:'Санкт-Петербург',dealers:sites.slice()},defaults:{},offers:[],esc:s=>String(s??''),money:String,siteName:s=>s,date:String,manufacturerPrice:()=>'',title:()=>'',persist:()=>{},render:()=>{},bindPickers:()=>{}};
 vm.createContext(c);
 vm.runInContext(src.slice(src.indexOf('function modelCategory('),src.indexOf('\nfunction ',src.indexOf('function catalog()')+1)),c);
 assert.equal(c.categoryModels(data.selected,'archive').length,3);
@@ -29,12 +29,17 @@ const representation=c.lockerManufacturerRepresentation(data);
 assert(representation.length>0);
 assert.equal(representation.reduce((n,row)=>n+row.count,0),representation[0].total);
 assert(representation.some(row=>row.maker==='ПРОМЕТ'));
+const komus=representation.find(row=>row.maker==='Комус Мебель');
+assert(komus&&komus.count===13);
+assert(komus.models.some(row=>row.model==='ML-21-60'&&row.sites.includes('Каталог КОМУС')));
 const metal=representation.find(row=>row.maker==='Металл-Завод');
 assert(metal&&metal.models.length===metal.count);
 assert(metal.models.some(row=>row.sites.length>1),'same model across dealer cards should be counted once and list its sites');
 c.state.catalogCategory='lockers';c.state.catalogMakerDetails='Металл-Завод';
 const lockerHtml=c.catalog();
 assert(lockerHtml.includes('Представленность производителей'));
+assert(lockerHtml.includes('13 из '+representation[0].total));
+assert(lockerHtml.includes('Каталог КОМУС'));
 assert(lockerHtml.includes('data-maker-representation="Металл-Завод"'));
 assert(lockerHtml.includes('Металл-Завод · '+metal.count));
 c.state.catalogCategory='filing';
@@ -62,4 +67,5 @@ assert.equal(c.state.page,'compare');assert.equal(c.state.model,sku);assert.equa
 category.onclick();assert.equal(c.state.catalogModels.length,10);assert.equal(c.state.dealers.join(','),'profsafe.ru');
 '''
         subprocess.run(['node','-e',script],cwd=pathlib.Path(__file__).resolve().parents[1],check=True,capture_output=True,text=True)
+
 
